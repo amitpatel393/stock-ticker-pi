@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and machine-local state
+.env
+config.yaml
+var/
+*.tmp
+
+# assets/ is committed - the README links to it
+
+# original camera/screen-capture files, processed versions live in assets/
+pic/

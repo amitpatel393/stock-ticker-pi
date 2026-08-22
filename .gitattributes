@@ -1,0 +1,15 @@
+# Shell scripts and systemd units must keep LF endings even when the repo is
+# cloned or checked out on Windows. A CRLF shebang makes bash fail with
+# "bad interpreter: No such file or directory", which is a confusing way to
+# discover a line-ending problem on a Pi you can only reach over SSH.
+*.sh      text eol=lf
+*.service text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.py      text eol=lf
+*.js      text eol=lf
+*.html    text eol=lf
+*.md      text eol=lf
+.env.example text eol=lf
+
+*.png binary

@@ -1,0 +1,65 @@
+# config.yaml is written back by the settings page, so comments here are
+# replaced on the first save. Keep notes in README.md instead.
+
+display:
+  view: tape              # tape | desk | board
+  rotate_views: 0         # seconds between automatic view changes, 0 = off
+  focus_rotate: 15        # seconds the focus panel holds one symbol
+  tape_speed: 90          # scroll speed, pixels/second in 1920-space
+  fps: 30
+  fullscreen: true
+  width: 0                # 0 = use the panel's native mode
+  height: 0
+  hide_cursor: true
+  flash_ms: 700
+
+refresh:
+  quotes: 20              # seconds between quote polls
+  candles: 300            # seconds between chart/sparkline refreshes
+  http_timeout: 15
+  max_concurrency: 6
+
+providers:
+  primary: yahoo          # yahoo (no key) | finnhub (needs FINNHUB_KEY) | demo
+  fallback: demo
+
+web:
+  enabled: true
+  host: 0.0.0.0
+  port: 8000
+
+watchlist:
+  - AAPL
+  - MSFT
+  - GOOGL
+  - AMZN
+  - META
+  - TSLA
+  - NVDA
+  - AVGO
+  - JPM
+  - V
+  - AMD
+  - NFLX
+  - COST
+  - DIS
+  - PLTR
+  - ORCL
+  - CRM
+  - ADBE
+  - INTC
+  - WMT
+  - XOM
+  - KO
+  - BA
+  - UNH
+
+tape:
+  - ^GSPC
+  - ^IXIC
+  - ^DJI
+  - ^VIX
+  - BTC-USD
+  - ETH-USD
+  - GC=F
+  - CL=F

@@ -1,0 +1,50 @@
+[Unit]
+Description=Stock ticker display (pygame on KMSDRM)
+Documentation=https://github.com/amitpatel393/stock-ticker-pi
+After=systemd-user-sessions.service network-online.target
+Wants=network-online.target
+# Owning the console means getty must not also be driving tty1.
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+# KMSDRM needs direct access to the GPU (video, render) and to evdev for the
+# keyboard shortcuts (input). install.sh adds the user to these.
+SupplementaryGroups=video render input tty
+
+WorkingDirectory=__APPDIR__
+Environment=PYTHONUNBUFFERED=1
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=dummy
+# Stops SDL grabbing a virtual terminal switch it doesn't need.
+Environment=SDL_VIDEO_KMSDRM_ATOMIC=1
+
+ExecStart=__APPDIR__/.venv/bin/python -m ticker.render_pygame.app
+
+# The display is the product: always bring it back, but back off if it is
+# crash-looping so the logs stay readable.
+Restart=always
+RestartSec=4
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=no
+
+# Modest hardening - the app needs no privileges beyond the device nodes.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=__APPDIR__
+
+[Install]
+WantedBy=multi-user.target

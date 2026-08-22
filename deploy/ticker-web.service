@@ -1,0 +1,33 @@
+[Unit]
+Description=Stock ticker web preview and settings
+Documentation=https://github.com/amitpatel393/stock-ticker-pi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+WorkingDirectory=__APPDIR__
+Environment=PYTHONUNBUFFERED=1
+
+# --no-poll: the display service already owns the fetch loop and writes the
+# shared snapshot cache. Two pollers would double every API call and race on
+# the cache file for no benefit. If you run the web service alone (no
+# display), drop this flag.
+ExecStart=__APPDIR__/.venv/bin/python -m ticker.web.server --no-poll
+
+Restart=always
+RestartSec=4
+
+StandardOutput=journal
+StandardError=journal
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=__APPDIR__
+
+[Install]
+WantedBy=multi-user.target

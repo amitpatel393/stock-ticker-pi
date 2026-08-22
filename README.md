@@ -1,5 +1,7 @@
 # stock-ticker-pi
 
+[![tests](https://github.com/amitpatel393/stock-ticker-pi/actions/workflows/tests.yml/badge.svg)](https://github.com/amitpatel393/stock-ticker-pi/actions/workflows/tests.yml)
+
 A stock ticker display for the Raspberry Pi. Plug in an HDMI monitor, power it
 on, and it draws live market data — no login, no desktop, no browser, nothing
 to click.

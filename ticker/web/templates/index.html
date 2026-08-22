@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ticker — {{ view }}</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: #000; overflow: hidden;
+    font-family: system-ui, "Segoe UI", sans-serif; color: #e6edf3;
+  }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Controls hide themselves until the pointer comes near - this page is
+     usually a wall display, not something anyone is clicking. */
+  #bar {
+    position: fixed; top: 0; left: 50%; transform: translate(-50%, -120%);
+    display: flex; gap: 6px; align-items: center;
+    padding: 8px; margin-top: 10px;
+    background: rgba(16,20,27,.94); border: 1px solid #2b3440;
+    border-radius: 10px; backdrop-filter: blur(8px);
+    transition: transform .18s ease; z-index: 10;
+  }
+  body:hover #bar, #bar:focus-within { transform: translate(-50%, 0); }
+  #bar a, #bar button {
+    font: 500 13px/1 system-ui, sans-serif; color: #c9d4e0;
+    background: #1c222c; border: 1px solid #2b3440; border-radius: 6px;
+    padding: 8px 13px; cursor: pointer; text-decoration: none;
+  }
+  #bar button.on { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  #bar button:hover, #bar a:hover { border-color: #4c5866; }
+  #bar :focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+  #sep { width: 1px; height: 22px; background: #2b3440; margin: 0 4px; }
+  #err {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: #4a1d1d; border: 1px solid #8b2f2f; color: #ffb3b3;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; display: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+
+<nav id="bar">
+  {% for v in views %}
+  <button data-view="{{ v }}" class="{{ 'on' if v == view else '' }}">{{ v }}</button>
+  {% endfor %}
+  <span id="sep"></span>
+  <button id="refresh" title="Fetch fresh data now">refresh</button>
+  <a href="/settings">settings</a>
+</nav>
+
+<div id="err"></div>
+
+<script type="module">
+import { SceneCanvas } from "/static/scene.js";
+
+const canvas = document.getElementById("c");
+const view0 = "{{ view }}";
+const sc = new SceneCanvas(canvas);
+const errBox = document.getElementById("err");
+
+let view = view0;
+let failures = 0;
+
+function showError(msg) {
+  errBox.textContent = msg;
+  errBox.style.display = msg ? "block" : "none";
+}
+
+async function fetchScene() {
+  try {
+    const r = await fetch(`/api/scene?view=${encodeURIComponent(view)}`, { cache: "no-store" });
+    if (!r.ok) throw new Error(`server returned ${r.status}`);
+    const data = await r.json();
+    sc.setScene(data);
+    failures = 0;
+    showError("");
+  } catch (e) {
+    failures++;
+    // One blip is normal; keep drawing the last good scene and only say
+    // something once it's clearly not coming back.
+    if (failures >= 3) showError(`Lost contact with the ticker service (${e.message})`);
+  }
+}
+
+function frame() {
+  sc.draw();
+  requestAnimationFrame(frame);
+}
+
+document.querySelectorAll("#bar button[data-view]").forEach(b => {
+  b.addEventListener("click", () => {
+    view = b.dataset.view;
+    document.querySelectorAll("#bar button[data-view]").forEach(o =>
+      o.classList.toggle("on", o.dataset.view === view));
+    const u = new URL(location.href);
+    u.searchParams.set("view", view);
+    history.replaceState({}, "", u);
+    fetchScene();
+  });
+});
+
+document.getElementById("refresh").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  btn.textContent = "fetching…";
+  try {
+    await fetch("/api/refresh", { method: "POST" });
+    await fetchScene();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "refresh";
+  }
+});
+
+addEventListener("keydown", (e) => {
+  const map = { "1": "tape", "2": "desk", "3": "board" };
+  if (map[e.key]) document.querySelector(`#bar button[data-view="${map[e.key]}"]`)?.click();
+});
+
+fetchScene();
+setInterval(fetchScene, 3000);
+frame();
+</script>
+</body>
+</html>
